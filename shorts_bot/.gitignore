@@ -1,0 +1,6 @@
+.env
+client_secret.json
+token.json
+out/
+done.txt
+__pycache__/
