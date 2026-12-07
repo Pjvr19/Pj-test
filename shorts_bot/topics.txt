@@ -1,4 +1,4 @@
-# één onderwerp per regel; elk wordt één keer gebruikt
+# one topic per line; each is used once. Empty? The bot brainstorms new ones.
 Weird facts about octopuses
 Why the sky is blue
 The strangest animals in the deep ocean

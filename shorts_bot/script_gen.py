@@ -1,4 +1,4 @@
-"""Laat Claude een Shorts-script schrijven als JSON."""
+"""Have Claude write a Shorts script as JSON."""
 import json, os, re
 import anthropic
 
@@ -39,3 +39,14 @@ DEMO = {
         {"text": "Follow for more weird facts!", "emotion": "excited", "keyword": "Follow!"},
     ],
 }
+
+def topics(n=10, avoid=()):
+    """Brainstorm fresh Shorts topics so the bot never runs dry."""
+    client = anthropic.Anthropic()
+    msg = client.messages.create(
+        model=os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5"), max_tokens=1000,
+        messages=[{"role": "user", "content":
+            f"Niche: {os.getenv('NICHE', 'surprising science and animal facts')}. "
+            f"Give {n} specific, curiosity-driven YouTube Shorts topics in {os.getenv('VIDEO_LANGUAGE', 'English')}, "
+            f"not overlapping with: {list(avoid)[-30:]}. Return ONLY a JSON array of strings."}])
+    return json.loads(re.search(r"\[.*\]", msg.content[0].text, re.S).group(0))

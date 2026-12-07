@@ -1,4 +1,4 @@
-"""Tekent de cartoon (Pillow) frame voor frame en pipet naar ffmpeg."""
+"""Draws the cartoon (Pillow) frame by frame and pipes it to ffmpeg."""
 import math, subprocess, random
 from PIL import Image, ImageDraw, ImageFont
 
@@ -62,7 +62,7 @@ def draw_robot(d, cx, cy, t, mouth, emotion, scale=1.0):
     d.line([hx, cy - 290 * s, hx, cy - 350 * s], fill=(70, 80, 100), width=int(10 * s))
     d.ellipse([hx - 24 * s, cy - 395 * s, hx + 24 * s, cy - 347 * s], fill=(255, 90, 120))
     d.rounded_rectangle([hx - 190 * s, cy - 250 * s, hx + 190 * s, cy - 60 * s], 60 * s, fill=(40, 48, 70))
-    # ogen
+    # eyes
     blink = (t % 3.2) < 0.12
     er = {"surprised": 46, "excited": 40}.get(emotion, 34) * s
     for sx in (-1, 1):
@@ -74,7 +74,7 @@ def draw_robot(d, cx, cy, t, mouth, emotion, scale=1.0):
             d.ellipse([ex - er * .4, ey - er * .4, ex + er * .4, ey + er * .4], fill=(255, 255, 255))
     if emotion == "thinking":
         d.line([hx + 40 * s, cy - 235 * s, hx + 140 * s, cy - 215 * s], fill=(120, 240, 255), width=int(10 * s))
-    # mond (volgt volume)
+    # mouth (follows volume)
     mh = (8 + mouth * 46) * s
     d.rounded_rectangle([hx - 60 * s, cy - 105 * s - mh / 2 + 10 * s, hx + 60 * s, cy - 105 * s + mh / 2 + 10 * s],
                         int(min(mh / 2, 30 * s)), fill=(255, 130, 150))
@@ -93,7 +93,7 @@ def wrap_words(words, d, fnt, maxw):
     return lines
 
 def draw_caption(d, words, t_local, y):
-    """Toont 3-4 woorden per keer, huidig woord geel."""
+    """Shows 4 words at a time, current word in yellow."""
     cur = 0
     for i, (w, s, e) in enumerate(words):
         if t_local >= s: cur = i
@@ -131,7 +131,7 @@ def render(scenes, env, audio_path, out_path, title=""):
         if idx not in bgs: bgs[idx] = background(pal, idx)
         img = bgs[idx].copy(); d = ImageDraw.Draw(img)
         draw_bg_shapes(d, t, idx, pal)
-        # titel bovenin eerste scène
+        # title at the top of the first scene
         if idx == 0 and title and tl < 2.5:
             text_center(d, (W / 2, 150), title[:34], F_TITLE, (255, 255, 255), 8)
         # keyword pop-in
@@ -139,7 +139,7 @@ def render(scenes, env, audio_path, out_path, title=""):
             k = min(1, tl / 0.35)
             sz = max(10, int(120 * max(0.01, ease_out_back(k))))
             text_center(d, (W / 2, 330), sc["keyword"], font(sz), (255, 255, 255), 12)
-        # robot (spring bij scènewissel)
+        # robot (jumps on scene change)
         jump = max(0, 1 - tl / 0.4) * 60
         m = env[f] if f < len(env) else 0
         draw_robot(d, W / 2, 900 - jump, t, m, sc["emotion"], 1.05)

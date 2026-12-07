@@ -1,25 +1,28 @@
 # Animated YouTube Shorts bot
 
-Onderwerp → Claude schrijft script → gratis stem (edge-tts) → cartoon-robot met
-mondbeweging + woord-voor-woord ondertitels (1080×1920) → automatische upload naar YouTube.
+Topic -> Claude writes the script -> free voice (edge-tts) -> cartoon robot with lip-sync
+and word-by-word captions (1080x1920) -> automatic YouTube upload. Fully English by default.
 
 ## Setup
 ```bash
 cd shorts_bot
-pip install -r requirements.txt     # ffmpeg moet geïnstalleerd zijn
-cp .env.example .env                # vul ANTHROPIC_API_KEY in
-python bot.py make --demo           # test: out/demo.mp4 (zonder API-key)
+pip install -r requirements.txt      # ffmpeg must be installed
+cp .env.example .env                 # add ANTHROPIC_API_KEY
+python bot.py make --demo            # test render -> out/demo.mp4 (no API key needed)
 python bot.py make "Why the sky is blue"
 ```
 
-## Automatisch uploaden
-1. Google Cloud Console → nieuw project → *YouTube Data API v3* aanzetten.
-2. OAuth client ID (type **Desktop app**) maken, downloaden als `shorts_bot/client_secret.json`.
-3. Eerste `python bot.py post` opent één keer een browser voor login; daarna wordt `token.json` hergebruikt.
-4. Zet onderwerpen in `topics.txt`, dan:
-   - `python bot.py post` – één video maken + uploaden
-   - `python bot.py run` – blijft draaien en post op `UPLOAD_TIMES` (of zet `post` in cron / een GitHub Action)
+## Automatic uploading
+1. Google Cloud Console -> new project -> enable **YouTube Data API v3**.
+2. Create an OAuth client ID (**Desktop app**), download it as `shorts_bot/client_secret.json`.
+3. Run `python bot.py post` once: a browser opens for login, then `token.json` is reused.
+4. Commands:
+   - `python bot.py post` - make + upload one video (brainstorms topics itself when `topics.txt` is used up)
+   - `python bot.py run` - stay running, post at `UPLOAD_TIMES`
 
-Let op: uploads van een nieuw, niet-geverifieerd API-project staan standaard op **private**
-(YouTube-regel). Laat je project auditen of zet `PRIVACY=private` en publiceer handmatig.
-Nederlandse video's: `VIDEO_LANGUAGE=Dutch`, `TTS_VOICE=nl-NL-FennaNeural`.
+### Run in the cloud (GitHub Actions)
+`.github/workflows/shorts.yml` posts twice a day. Add repo secrets `ANTHROPIC_API_KEY`,
+`YT_CLIENT_SECRET` (contents of client_secret.json) and `YT_TOKEN_JSON` (contents of token.json after step 3).
+
+Note: new unaudited API projects can only upload as **private**. Request an audit
+or publish manually. Speech needs internet access to Microsoft's edge-tts service.

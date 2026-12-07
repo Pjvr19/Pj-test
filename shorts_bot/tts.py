@@ -1,4 +1,4 @@
-"""Voice-over per scène via edge-tts (gratis) met woordtiming; fallback op espeak-ng."""
+"""Per-scene voice-over via edge-tts (free) with word timing; falls back to espeak-ng."""
 import asyncio, os, shutil, subprocess, wave
 import edge_tts
 
@@ -29,23 +29,23 @@ async def _edge(text, voice, out):
     return words
 
 def synth(text, voice, out_wav):
-    """Schrijft 24k mono wav, geeft [(woord, start, eind)] terug."""
+    """Writes 24k mono wav, returns [(word, start, end)]."""
     tmp = out_wav + ".src"
     words = None
     try:
         words = asyncio.run(_edge(text, voice, tmp))
-        if os.path.getsize(tmp) < 1000: raise RuntimeError("lege audio")
+        if os.path.getsize(tmp) < 1000: raise RuntimeError("empty audio")
     except Exception as e:
-        print(f"  edge-tts faalde ({e.__class__.__name__}), fallback")
+        print(f"  edge-tts failed ({e.__class__.__name__}), falling back")
         exe = shutil.which("espeak-ng") or shutil.which("espeak")
         if exe:
             subprocess.run([exe, "-s", "165", "-w", tmp, text], check=True)
-        elif os.getenv("TTS_ALLOW_SILENT") == "1":  # alleen om de animatie te testen
+        elif os.getenv("TTS_ALLOW_SILENT") == "1":  # only for testing the animation
             secs = max(1.5, len(text.split()) * 0.38)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
                             f"sine=f=180:d={secs}", "-af", "tremolo=f=5:d=0.9", "-f", "wav", tmp], check=True)
         else:
-            raise RuntimeError("Geen TTS beschikbaar (edge-tts heeft internet nodig)")
+            raise RuntimeError("No TTS available (edge-tts needs internet access)")
         words = None
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-ar", "24000", "-ac", "1", out_wav], check=True)
     os.remove(tmp)
@@ -55,7 +55,7 @@ def synth(text, voice, out_wav):
     return words, d
 
 def envelope(wav_path, fps):
-    """Volume per videoframe 0..1 (voor mondbeweging)."""
+    """Volume per video frame 0..1 (drives the mouth)."""
     with wave.open(wav_path) as w:
         n, sr = w.getnframes(), w.getframerate()
         import array
