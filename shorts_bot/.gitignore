@@ -1,5 +1,6 @@
 .env
 client_secret.json
 token.json
-out/
+out/*.mp4
+out/*.png
 __pycache__/
